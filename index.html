@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Parvassive Playz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #050510; color: white; overflow: hidden; height: 100vh; font-family: 'Rajdhani', sans-serif; }
+        .font-cyber { font-family: 'Orbitron', sans-serif; }
+        .font-hard { font-family: 'Russo One', sans-serif; }
+        .cyber-input { background: rgba(255,255,255,0.1); border: 1px solid #00f3ff; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), 0 100%, 0 10px); }
+        .btn-clip { clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), 0 100%, 0 15px); }
+    </style>
+</head>
+<body class="flex flex-col h-screen justify-center items-center px-4 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+
+    <!-- Logo Section -->
+    <div class="mb-8 text-center animate-bounce">
+        <div class="w-24 h-24 mx-auto rounded-full border-4 border-[#00f3ff] overflow-hidden shadow-[0_0_30px_#00f3ff] mb-4">
+            <img src="logo.jpg" class="w-full h-full object-cover">
+        </div>
+        <h1 class="font-hard text-4xl tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#00f3ff] to-[#bc13fe]">PARVASSIVE<br>PLAYZ</h1>
+    </div>
+
+    <!-- Login Section -->
+    <div class="w-full max-w-xs space-y-4">
+        <input type="text" id="gamertag" placeholder="ENTER GAMERTAG" class="cyber-input w-full p-4 text-center text-xl font-cyber focus:outline-none focus:bg-white/20 uppercase text-white">
+        
+        <button onclick="handleJoin()" class="btn-clip w-full bg-gradient-to-r from-purple-600 to-pink-600 p-4 font-hard text-xl hover:brightness-110">JOIN SQUAD</button>
+        
+        <a href="https://www.youtube.com/@ParvassivePlayz26" class="btn-clip flex justify-center w-full bg-gradient-to-r from-cyan-600 to-blue-600 p-3 font-cyber text-sm hover:brightness-110 no-underline text-white">
+            SUBSCRIBE
+        </a>
+    </div>
+
+    <script>
+        function handleJoin() {
+            const tag = document.getElementById('gamertag').value.trim();
+            if(!tag) return alert("ENTER A NAME!");
+
+            // ADMIN CHECK
+            if (tag === "CMD_PRV") {
+                let pass = prompt("🔒 ADMIN ACCESS REQUIRED.\nENTER PASSWORD:");
+                if (pass === "rb120#45pParvassive+_pl@yz") {
+                    localStorage.setItem('parvassive_username', 'PARVASSIVE');
+                    localStorage.setItem('parvassive_role', 'admin');
+                    window.location.href = "boss.html"; // Go to Admin Page
+                } else {
+                    alert("WRONG PASSWORD");
+                }
+            } 
+            // USER CHECK
+            else {
+                localStorage.setItem('parvassive_username', tag);
+                localStorage.setItem('parvassive_role', 'user');
+                // Ensure they don't have an admin avatar stored
+                if(localStorage.getItem('parvassive_avatar') === 'logo.jpg') {
+                    localStorage.removeItem('parvassive_avatar');
+                }
+                window.location.href = "community.html"; // Go to User Page
+            }
+        }
+    </script>
+</body>
+</html>
+
+

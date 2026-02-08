@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOSS MODE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <script>tailwind.config = { darkMode: 'class', theme: { extend: { colors: { neonPurple: '#bc13fe', bgDark: '#050510' } } } }</script>
+</head>
+<body class="bg-bgDark text-white h-screen flex flex-col font-sans">
+
+    <!-- Header -->
+    <header class="h-16 flex justify-between items-center px-4 bg-gray-900 border-b border-neonPurple">
+        <span class="font-[Orbitron] text-xl text-neonPurple tracking-widest">ADMIN PANEL</span>
+        <button onclick="location.href='index.html'" class="text-xs text-gray-400 border px-2 py-1 rounded hover:text-white">LOGOUT</button>
+    </header>
+
+    <!-- Chat Preview -->
+    <div id="chat-preview" class="flex-grow overflow-y-auto p-4 space-y-2 opacity-80"></div>
+
+    <!-- Controls -->
+    <div class="p-4 bg-gray-900 border-t border-gray-700">
+        <div class="flex gap-2 mb-2">
+            <button onclick="clickUpload()" class="flex-1 bg-gray-800 border border-neonPurple text-neonPurple py-2 rounded">📷 IMAGE</button>
+            <button onclick="addVideo()" class="flex-1 bg-gray-800 border border-red-500 text-red-500 py-2 rounded">🎥 YOUTUBE</button>
+            <button onclick="wipeChat()" class="bg-red-900 text-white px-4 rounded font-bold">🗑️ WIPE</button>
+        </div>
+        <div class="flex gap-2">
+            <input id="admin-input" type="text" placeholder="Official Announcement..." class="flex-grow bg-black border border-gray-600 p-3 rounded text-white">
+            <button onclick="sendAdmin()" class="bg-neonPurple text-black font-bold px-6 rounded">SEND</button>
+        </div>
+    </div>
+
+    <!-- Hidden Input -->
+    <input type="file" id="file-input" class="hidden" accept="image/*">
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onChildAdded, remove, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // CONFIG
+        const app = initializeApp({
+            apiKey: "AIzaSyCkh4TKlApETG1ht-kEd0Y8zvxEQrSL_AI",
+            authDomain: "parvassive-squad.firebaseapp.com",
+            databaseURL: "https://parvassive-squad-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "parvassive-squad",
+            storageBucket: "parvassive-squad.firebasestorage.app",
+            messagingSenderId: "33213328416",
+            appId: "1:33213328416:web:7b908b249bb3ba1179e045"
+        });
+        const db = getDatabase(app);
+        const messagesRef = ref(db, 'messages');
+
+        // SECURITY: KICK OUT IF NOT LOGGED IN VIA LANDING PAGE
+        if(localStorage.getItem('parvassive_role') !== 'admin') {
+            window.location.href = 'index.html';
+        }
+
+        // Logic
+        let pendingMedia = null;
+        let pendingType = null;
+
+        window.clickUpload = () => document.getElementById('file-input').click();
+        
+        document.getElementById('file-input').addEventListener('change', (e) => {
+            const r = new FileReader();
+            r.onload = (ev) => { 
+                pendingMedia = ev.target.result; 
+                pendingType = 'image'; 
+                alert("Image Selected. Click SEND to post."); 
+            };
+            r.readAsDataURL(e.target.files[0]);
+        });
+
+        window.addVideo = () => {
+            let url = prompt("YouTube Link:");
+            let match = url ? url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/) : null;
+            if (match && match[2].length == 11) { 
+                pendingMedia = match[2]; 
+                pendingType = 'youtube'; 
+                alert("Video Selected. Click SEND to post."); 
+            }
+        };
+
+        window.sendAdmin = () => {
+            const txt = document.getElementById('admin-input').value;
+            if(!txt && !pendingMedia) return;
+
+            push(messagesRef, {
+                user: 'PARVASSIVE',
+                role: 'admin',
+                avatar: 'logo.jpg', // Uses local logo file
+                text: txt,
+                media: pendingMedia,
+                type: pendingType,
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            });
+
+            document.getElementById('admin-input').value = '';
+            pendingMedia = null;
+            pendingType = null;
+        };
+
+        window.wipeChat = () => { if(confirm("DELETE ALL HISTORY?")) set(messagesRef, null); };
+
+        // Preview Stream
+        onChildAdded(messagesRef, (snapshot) => {
+            const msg = snapshot.val();
+            const html = `<div class="bg-gray-800 p-2 rounded mb-2 text-xs border-l-2 ${msg.role==='admin'?'border-neonPurple':'border-gray-500'}"><span class="font-bold text-gray-400">${msg.user}:</span> ${msg.text}</div>`;
+            const box = document.getElementById('chat-preview');
+            box.insertAdjacentHTML('beforeend', html);
+            box.scrollTop = box.scrollHeight;
+        });
+    </script>
+</body>
+</html>
+
+
